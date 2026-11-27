@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CYBER-NEXUS Study System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060a14;
+    --bg2: #0d1424;
+    --bg3: #111827;
+    --border: #1e2d4a;
+    --accent: #00d4ff;
+    --accent-dim: #0098b8;
+    --green: #22d35e;
+    --green-dim: #15903e;
+    --purple: #8b5cf6;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --text: #c8d8f0;
+    --text-dim: #6b7fa3;
+    --text-bright: #e8f4ff;
+    --week-colors: #00d4ff, #22d35e, #8b5cf6, #f59e0b, #ef4444, #ec4899, #06b6d4, #84cc16, #a78bfa, #f97316;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(6, 10, 20, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .topbar-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700; font-size: 15px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .topbar-logo span { color: var(--text-dim); font-weight: 400; }
+  .topbar-track {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-dim);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .topbar-rev {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .hamburger {
+    display: none; background: none; border: none; cursor: pointer;
+    color: var(--text); padding: 4px; margin-left: auto;
+  }
+
+  /* ── LAYOUT ── */
+  .shell {
+    display: flex;
+    padding-top: 56px;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 220px; min-width: 220px;
+    position: fixed; top: 56px; left: 0; bottom: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 20px 0 40px;
+    z-index: 90;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+    transition: transform 0.25s ease;
+  }
+  .sidebar-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--text-dim);
+    padding: 0 20px 8px;
+    letter-spacing: 0.1em;
+  }
+  .sidebar a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 20px;
+    text-decoration: none;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sidebar a:hover, .sidebar a.active {
+    color: var(--text-bright);
+    border-left-color: var(--accent);
+    background: rgba(0,212,255,0.04);
+  }
+  .sidebar a .dot {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+    background: var(--text-dim);
+    transition: background 0.15s;
+  }
+  .sidebar a:hover .dot, .sidebar a.active .dot { background: var(--accent); }
+  .sidebar .week-dot-0 { background: #00d4ff; }
+  .sidebar .week-dot-1 { background: #22d35e; }
+  .sidebar .week-dot-2 { background: #8b5cf6; }
+  .sidebar .week-dot-3 { background: #f59e0b; }
+  .sidebar .week-dot-4 { background: #ef4444; }
+  .sidebar .week-dot-5 { background: #ec4899; }
+  .sidebar .week-dot-6 { background: #06b6d4; }
+  .sidebar .week-dot-7 { background: #84cc16; }
+  .sidebar .week-dot-8 { background: #a78bfa; }
+  .sidebar .week-dot-9 { background: #f97316; }
+  .sidebar-divider {
+    border: none; border-top: 1px solid var(--border);
+    margin: 12px 20px;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 220px;
+    flex: 1;
+    padding: 40px 48px 80px;
+    max-width: 900px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 24px 0 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    letter-spacing: 0.15em;
+    margin-bottom: 16px;
+  }
+  .hero-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    color: var(--text-bright);
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .hero-title .accent { color: var(--accent); }
+  .hero-sub {
+    font-size: 15px; color: var(--text-dim); line-height: 1.6;
+    max-width: 580px;
+  }
+  .track-pills {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 20px;
+  }
+  .track-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 3px; color: var(--text-dim);
+  }
+  .track-pill.hi { border-color: var(--accent); color: var(--accent); }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-dim);
+    letter-spacing: 0.12em;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-header::after {
+    content: ''; flex: 1; height: 1px;
+    background: var(--border);
+  }
+
+  /* ── RULES GRID ── */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .rule-cell {
+    background: var(--bg2);
+    padding: 16px 18px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .rule-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    color: var(--accent); flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .rule-text { font-size: 13px; line-height: 1.55; color: var(--text); }
+
+  /* ── STACK TABLE ── */
+  .stack-table {
+    width: 100%; border-collapse: collapse;
+    margin-bottom: 48px;
+    font-size: 13px;
+  }
+  .stack-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.1em;
+    color: var(--text-dim); font-weight: 600;
+    text-align: left; padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .stack-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(30,45,74,0.5);
+    vertical-align: top; color: var(--text);
+  }
+  .stack-table tr:hover td { background: rgba(0,212,255,0.025); }
+  .stack-table td:first-child { color: var(--text-dim); font-size: 12px; }
+  .stack-table td:nth-child(2) {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent); font-size: 12px;
+  }
+  .stack-table td:last-child { color: var(--text-dim); font-size: 12px; }
+  .optional-tag {
+    display: inline-block; font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; padding: 2px 6px;
+    border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 2px; margin-right: 4px; vertical-align: middle;
+  }
+
+  /* ── WEEK CARDS ── */
+  .week-card {
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    overflow: hidden;
+  }
+  .week-toggle {
+    width: 100%; background: none; border: none; cursor: pointer;
+    padding: 18px 22px;
+    display: flex; align-items: center; gap: 14px;
+    text-align: left;
+    transition: background 0.15s;
+  }
+  .week-toggle:hover { background: rgba(255,255,255,0.025); }
+  .week-num-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    color: #000;
+  }
+  .week-toggle-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px; font-weight: 600;
+    color: var(--text-bright);
+    flex: 1;
+  }
+  .week-toggle-arrow {
+    color: var(--text-dim); font-size: 12px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .week-card.open .week-toggle-arrow { transform: rotate(90deg); }
+  .week-body {
+    display: none; padding: 0 22px 22px;
+  }
+  .week-card.open .week-body { display: block; }
+
+  .week-goal {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--text-dim);
+    padding: 12px 14px;
+    border-left: 2px solid var(--accent);
+    background: rgba(0,212,255,0.04);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .week-goal strong { color: var(--accent); }
+
+  .subsection-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--text-dim);
+    letter-spacing: 0.1em; margin-bottom: 10px;
+    margin-top: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .subsection-label::before {
+    content: '>'; color: var(--accent); font-weight: 700;
+  }
+
+  .topic-list {
+    list-style: none; padding: 0;
+  }
+  .topic-list li {
+    padding: 5px 0 5px 16px;
+    font-size: 13px; color: var(--text);
+    line-height: 1.5;
+    border-left: 1px solid var(--border);
+    margin-bottom: 2px;
+    position: relative;
+  }
+  .topic-list li::before {
+    content: '·'; position: absolute; left: 4px;
+    color: var(--text-dim);
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px; color: var(--accent);
+    background: rgba(0,212,255,0.08);
+    padding: 1px 5px; border-radius: 2px;
+  }
+
+  /* ── RESOURCES ── */
+  .resource-list {
+    list-style: none; padding: 0;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .resource-list li a {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 10px;
+    background: var(--bg3);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    transition: border-color 0.15s, background 0.15s;
+    color: inherit;
+  }
+  .resource-list li a:hover {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.04);
+  }
+  .res-icon {
+    color: var(--accent); font-size: 12px; flex-shrink: 0;
+    margin-top: 1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .res-title {
+    font-size: 13px; font-weight: 500;
+    color: var(--text-bright); margin-bottom: 1px;
+  }
+  .res-desc {
+    font-size: 11px; color: var(--text-dim); line-height: 1.4;
+  }
+
+  /* ── BUILD BOX ── */
+  .build-box {
+    background: rgba(139,92,246,0.08);
+    border: 1px solid rgba(139,92,246,0.3);
+    padding: 14px 16px;
+    margin-top: 20px;
+  }
+  .build-box-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--purple);
+    letter-spacing: 0.1em; margin-bottom: 8px;
+  }
+  .build-box p { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+  /* ── MASTERY GATE ── */
+  .mastery-gate {
+    background: rgba(34,211,94,0.07);
+    border: 1px solid rgba(34,211,94,0.3);
+    padding: 14px 16px;
+    margin-top: 12px;
+  }
+  .mastery-gate-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--green);
+    letter-spacing: 0.1em; margin-bottom: 8px;
+  }
+  .mastery-gate ul {
+    list-style: none; padding: 0;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .mastery-gate ul li {
+    font-size: 13px; color: var(--text);
+    padding-left: 16px; position: relative; line-height: 1.5;
+  }
+  .mastery-gate ul li::before {
+    content: '✓'; position: absolute; left: 0;
+    color: var(--green); font-size: 11px;
+  }
+
+  /* ── SKIP BOX ── */
+  .skip-box {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.2);
+    padding: 10px 14px;
+    margin-top: 12px;
+  }
+  .skip-box-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--red);
+    letter-spacing: 0.1em; margin-bottom: 6px;
+  }
+  .skip-box p { font-size: 12px; color: var(--text-dim); line-height: 1.55; }
+
+  /* ── CAPSTONE ── */
+  .capstone-block {
+    border: 1px solid rgba(0,212,255,0.3);
+    background: rgba(0,212,255,0.04);
+    padding: 24px;
+    margin-bottom: 48px;
+  }
+  .capstone-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--accent);
+    letter-spacing: 0.15em; margin-bottom: 14px;
+  }
+  .capstone-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px; font-weight: 700;
+    color: var(--text-bright); margin-bottom: 12px;
+  }
+  .capstone-flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin-bottom: 14px;
+  }
+  .flow-step {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; padding: 4px 10px;
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .flow-arrow { color: var(--accent); font-size: 12px; }
+  .capstone-completion {
+    margin-top: 16px;
+  }
+  .capstone-completion p {
+    font-size: 13px; color: var(--text-dim); line-height: 1.65;
+    margin-bottom: 10px;
+  }
+  .completion-checks {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6px; list-style: none; padding: 0;
+  }
+  .completion-checks li {
+    font-size: 12px; color: var(--text);
+    padding: 6px 10px;
+    background: var(--bg3); border: 1px solid var(--border);
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .completion-checks li span:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--green); font-size: 11px; flex-shrink: 0;
+  }
+
+  /* ── BONUS SECTION ── */
+  .bonus-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 48px;
+  }
+  .bonus-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    padding: 16px;
+  }
+  .bonus-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--orange);
+    letter-spacing: 0.1em; margin-bottom: 6px;
+  }
+  .bonus-title {
+    font-size: 13px; font-weight: 600; color: var(--text-bright);
+    margin-bottom: 6px;
+  }
+  .bonus-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+  /* ── WEEK COLOR BADGES ── */
+  .w0 { background: #00d4ff; }
+  .w1 { background: #22d35e; }
+  .w2 { background: #8b5cf6; }
+  .w3 { background: #f59e0b; }
+  .w4 { background: #ef4444; }
+  .w5 { background: #ec4899; }
+  .w6 { background: #06b6d4; }
+  .w7 { background: #84cc16; }
+  .w8 { background: #a78bfa; }
+  .w9 { background: #f97316; }
+  .wb { background: #fbbf24; }
+
+  /* ── OPTIONAL TAGS ── */
+  .optional-list {
+    list-style: none; padding: 0;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6px; margin-bottom: 48px;
+  }
+  .optional-list li {
+    background: var(--bg2); border: 1px solid var(--border);
+    padding: 10px 14px;
+    font-size: 12.5px; color: var(--text);
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .opt-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--orange);
+    min-width: 100px; flex-shrink: 0;
+  }
+  .opt-desc { color: var(--text-dim); font-size: 12px; line-height: 1.4; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    .sidebar {
+      transform: translateX(-100%);
+      width: 240px; min-width: 240px;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; padding: 24px 20px 60px; }
+    .hamburger { display: flex; }
+    .topbar-rev { display: none; }
+    .completion-checks { grid-template-columns: 1fr; }
+    .bonus-grid { grid-template-columns: 1fr; }
+    .optional-list { grid-template-columns: 1fr; }
+    .rules-grid { grid-template-columns: 1fr; }
+    .topbar-logo span { display: none; }
+  }
+
+  /* ── BACKDROP ── */
+  .backdrop {
+    display: none; position: fixed; inset: 0; z-index: 85;
+    background: rgba(0,0,0,0.6);
+  }
+  .backdrop.open { display: block; }
+
+  #top { scroll-margin-top: 72px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <a class="topbar-logo" href="#top">CYBER-NEXUS <span>/ STUDY SYSTEM</span></a>
+  <span class="topbar-track">Python → APIs → LLM → Agents → Production</span>
+  <span class="topbar-rev">rev 22 Nov 2026</span>
+  <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">☰</button>
+</header>
+
+<!-- BACKDROP (mobile) -->
+<div class="backdrop" id="backdrop"></div>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-label">NAVIGATION</div>
+    <a href="#top">Overview</a>
+    <a href="#setup">Setup</a>
+    <a href="#stack">Core Stack</a>
+    <hr class="sidebar-divider">
+    <div class="sidebar-label">WEEKS</div>
+    <a href="#w1"><span class="dot week-dot-0"></span>Week 01 — Python Basics</a>
+    <a href="#w2"><span class="dot week-dot-1"></span>Week 02 — Automation</a>
+    <a href="#w3"><span class="dot week-dot-2"></span>Week 03 — HTTP & APIs</a>
+    <a href="#w4"><span class="dot week-dot-3"></span>Week 04 — FastAPI & SQLite</a>
+    <a href="#w5"><span class="dot week-dot-4"></span>Week 05 — LLM Engineering</a>
+    <a href="#w6"><span class="dot week-dot-5"></span>Week 06 — Tool Calling</a>
+    <a href="#w7"><span class="dot week-dot-6"></span>Week 07 — Single Agent</a>
+    <a href="#w8"><span class="dot week-dot-7"></span>Week 08 — Workflows</a>
+    <a href="#w9"><span class="dot week-dot-8"></span>Week 09 — Production</a>
+    <a href="#w10"><span class="dot week-dot-9"></span>Week 10 — Advanced</a>
+    <hr class="sidebar-divider">
+    <a href="#capstone">Capstone</a>
+    <a href="#bonus">Bonus Projects</a>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="hero-eyebrow">REBUILT CURRICULUM</div>
+      <h1 class="hero-title">CYBER<span class="accent">-</span>NEXUS</h1>
+      <p class="hero-sub">10-linggong roadmap mula Python basics hanggang production-ready AI agents. Basahin → Itayo → Subukan → Ipaliwanag — pagkatapos lang mag-advance.</p>
+      <div class="track-pills">
+        <span class="track-pill hi">Python 3.12+</span>
+        <span class="track-pill">HTTPX</span>
+        <span class="track-pill">FastAPI</span>
+        <span class="track-pill">Pydantic</span>
+        <span class="track-pill">SQLite</span>
+        <span class="track-pill">OpenAI API</span>
+        <span class="track-pill">Agents SDK</span>
+        <span class="track-pill">Docker</span>
+      </div>
+    </section>
+
+    <!-- RULES -->
+    <section id="rules">
+      <div class="section-header">PAANO GAMITIN</div>
+      <div class="rules-grid">
+        <div class="rule-cell"><span class="rule-num">01</span><span class="rule-text">Isang main resource per topic. Buksan ang pangalawa kapag may gap ang una.</span></div>
+        <div class="rule-cell"><span class="rule-num">02</span><span class="rule-text">Basahin lang ang pinangalanang sections — hindi ang buong documentation site.</span></div>
+        <div class="rule-cell"><span class="rule-num">03</span><span class="rule-text">Basahin → gumawa ng tiny example → subukan ang edge case → ipaliwanag sa sarili mong salita.</span></div>
+        <div class="rule-cell"><span class="rule-num">04</span><span class="rule-text">Huwag mag-advance dahil natapos ang isang linggo. Mag-advance lang kapag naipasa ang mastery gate.</span></div>
+        <div class="rule-cell"><span class="rule-num">05</span><span class="rule-text">Itago ang isang project sa buong modules — huwag mag-simula ng limang magkakahiwalay na projects.</span></div>
+        <div class="rule-cell"><span class="rule-num">06</span><span class="rule-text">Gamitin ang mock API/model responses muna. Ang real API calls ay maaaring bayad.</span></div>
+        <div class="rule-cell"><span class="rule-num">07</span><span class="rule-text">Walang API keys sa code, screenshots, public repos, logs, o shared prompts.</span></div>
+        <div class="rule-cell"><span class="rule-num">08</span><span class="rule-text">Bawat AI action na nagse-send, nag-edit, nag-delete, o nagbabago ng important records ay kailangan ng explicit approval.</span></div>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="setup">
+      <div class="section-header">SETUP — BAGO MAGSIMULA</div>
+      <div class="week-card open">
+        <button class="week-toggle" onclick="toggleCard(this)">
+          <span class="week-num-badge wb">PRE</span>
+          <span class="week-toggle-title">Prerequisites & Environment Setup</span>
+          <span class="week-toggle-arrow">▶</span>
+        </button>
+        <div class="week-body">
+          <div class="subsection-label">MGA KAILANGAN</div>
+          <ul class="topic-list">
+            <li>I-install ang Python 3.12+ — i-verify gamit ang <code>python --version</code></li>
+            <li>Gamitin ang VS Code — matuto ng integrated terminal, pagpapatakbo ng file, at pagbabasa ng error traceback</li>
+            <li>Essential terminal commands: <code>pwd</code>, <code>cd</code>, <code>ls</code>, <code>mkdir</code>, <code>pip</code>, <code>git status</code></li>
+            <li>Git: <code>git init</code>, <code>git add</code>, <code>git commit</code>, <code>git push</code>, <code>git pull</code> — isa GitHub repo per project</li>
+            <li>Virtual environment gamit ang <code>.venv</code> per project — huwag i-commit ang .venv</li>
+            <li>Safe project template: <code>README.md</code>, <code>.gitignore</code>, <code>.env.example</code>, <code>src/</code>, <code>tests/</code> — huwag i-commit ang .env o API keys</li>
+          </ul>
+
+          <div class="subsection-label">RESOURCES</div>
+          <ul class="resource-list">
+            <li><a href="https://www.py4e.com/lessons" target="_blank" rel="noopener">
+              <span class="res-icon">↗</span>
+              <div><div class="res-title">Python for Everybody — Lessons</div><div class="res-desc">Pinakamainam na simula kung bago sa programming — installation, variables, functions</div></div>
+            </a></li>
+            <li><a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">
+              <span class="res-icon">↗</span>
+              <div><div class="res-title">Python Official Tutorial</div><div class="res-desc">Gamitin bilang technical reference pagkatapos ng unang programming lessons</div></div>
+            </a></li>
+            <li><a href="https://docs.github.com/en/get-started/getting-started-with-git" target="_blank" rel="noopener">
+              <span class="res-icon">↗</span>
+              <div><div class="res-title">GitHub — Getting Started with Git</div><div class="res-desc">Version-control basics at command-line workflow</div></div>
+            </a></li>
+            <li><a href="https://docs.python.org/3/library/venv.html" target="_blank" rel="noopener">
+              <span class="res-icon">↗</span>
+              <div><div class="res-title">Python — venv</div><div class="res-desc">Gumawa ng isolated project environments</div></div>
+            </a></li>
+            <li><a href="https://packaging.python.org/en/latest/tutorials/installing-packages/" target="_blank" rel="noopener">
+              <span class="res-icon">↗</span>
+              <div><div class="res-title">Python Packaging — Installing Packages</div><div class="res-desc">I-install ang dependencies nang tama</div></div>
+            </a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- STACK TABLE -->
+    <section id="stack">
+      <div class="section-header">CORE STACK</div>
+      <table class="stack-table">
+        <thead>
+          <tr><th>Layer</th><th>Gamitin</th><th>Bakit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Language</td><td>Python 3.12+</td><td>Main language — isa lang na version per project</td></tr>
+          <tr><td>Editor / VCS</td><td>VS Code + Git + GitHub</td><td>Isa lang na editor, isa lang na source-control workflow</td></tr>
+          <tr><td>HTTP client</td><td>HTTPX</td><td>Gamitin ang sync muna; async kapag kailangan ng concurrency</td></tr>
+          <tr><td>API framework</td><td>FastAPI</td><td>Para sa intake/webhook endpoints at maliit na backend services</td></tr>
+          <tr><td>Validation</td><td>Pydantic</td><td>Validate ng external input at structured model output</td></tr>
+          <tr><td>Local DB</td><td>SQLite</td><td>Simple muna; mag-upgrade sa PostgreSQL kapag justified na</td></tr>
+          <tr><td>LLM interface</td><td>OpenAI Responses API → Agents SDK</td><td>Aralin ang API/tool-call flow muna; Agents SDK para sa bounded agent workflows</td></tr>
+          <tr><td>Testing</td><td>pytest + Promptfoo</td><td>pytest para sa code/API; Promptfoo para sa prompt/LLM behaviour</td></tr>
+          <tr><td>Deployment</td><td>Docker + Compose</td><td>Idagdag pagkatapos gumana ang local system</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-header">OPTIONAL — GAMITIN LANG KAPAG KAILANGAN</div>
+      <ul class="optional-list">
+        <li><span class="opt-name">PostgreSQL</span><span class="opt-desc">Kapag kailangan ng shared, concurrent, production-grade relational storage</span></li>
+        <li><span class="opt-name">Redis</span><span class="opt-desc">Kapag kailangan ng shared caching, rate limiting, o queue — hindi bilang default</span></li>
+        <li><span class="opt-name">Temporal</span><span class="opt-desc">Kapag ang workflows ay kailangang mabuhay pagkatapos ng crashes o gumana nang matagal</span></li>
+        <li><span class="opt-name">MCP</span><span class="opt-desc">Kapag ang parehong tools ay kailangang ma-expose sa maraming MCP-compatible applications</span></li>
+        <li><span class="opt-name">Multi-agent</span><span class="opt-desc">Kapag ang mga specialist agents ay materially nagpapabuti ng isolation o task quality</span></li>
+        <li><span class="opt-name">OpenTelemetry</span><span class="opt-desc">Kapag mahirap na i-debug ang traces, latency, tool calls, at model costs gamit ang logs lang</span></li>
+        <li><span class="opt-name">RAG / Vector</span><span class="opt-desc">Kapag ang product ay kailangang maghanap sa isang document o knowledge base</span></li>
+      </ul>
+    </section>
+
+    <!-- WEEKS -->
+    <div class="section-header">CURRICULUM — 10 WEEKS</div>
+
+    <!-- W1 -->
+    <div class="week-card" id="w1">
+      <button class="week-toggle" onclick="toggleCard(this)">
+        <span class="week-num-badge w0">W01</span>
+        <span class="week-toggle-title">Python Foundations for Automation</span>
+        <span class="week-toggle-arrow">▶</span>
+      </button>
+      <div class="week-body">
+        <div class="week-goal"><strong>Goal:</strong> Kaya mong magsulat ng maliit na Python program mula blank file: tumanggap ng input, magproseso ng data, at maglabas ng resulta.</div>
+        <div class="subsection-label">MGA ARALIN</div>
+        <ul class="topic-list">
+          <li>Variables, strings, numbers, booleans, operators, input/output</li>
+          <li>Conditions: <code>if / elif / else</code>; comparisons at boolean logic</li>
+          <li>Loops: <code>for</code>, <code>while</code>, <code>range()</code>, <code>break</code>, <code>continue</code></li>
+          <li>Core collections: list, tuple, set, dictionary — iteration at lookup</li>
+          <li>Functions: parameters, return values, defaults, keyword arguments, <code>*args/**kwargs</code> basics</li>
+          <li>Basic file reading/writing at useful string operations</li>
+          <li>Basic debugging: basahin ang tracebacks, i-isolate ang failing line, mag-print/check ng values</li>
+        </ul>
+        <div class="subsection-label">RESOURCES</div>
+        <ul class="resource-list">
+          <li><a href="https://www.py4e.com/lessons" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Python for Everybody — Lessons 1, 3–10</div><div class="res-desc">Beginner-first course: installation, variables, conditions, functions, loops, files, dicts</div></div></a></li>
+          <li><a href="https://docs.python.org/3/tutorial/controlflow.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Python Tutorial — Control Flow</div><div class="res-desc">Reference para sa if, for, range, break/continue at function definitions</div></div></a></li>
+          <li><a href="https://docs.python.org/3/tutorial/datastructures.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Python Tutorial — Data Structures</div><div class="res-desc">Lists, tuples, sets, dictionaries at comprehensions</div></div></a></li>
+        </ul>
+        <div class="build-box"><div class="build-box-label">BUILD</div><p>CLI contact/product list processor: magbasa ng maliit na list, mag-filter by condition, mag-count ng categories gamit ang dictionary, at mag-print ng malinis na summary.</p></div>
+        <div class="mastery-gate"><div class="mastery-gate-label">MASTERY GATE — huwag mag-advance bago ito maipasa</div><ul>
+          <li>Function na mag-filter ng list</li>
+          <li>Function na mag-count ng items by category gamit ang dict</li>
+          <li>Function na hindi mag-crash kapag empty ang input</li>
+          <li>Lahat ng ito nang walang kinokopyang tutorial</li>
+        </ul></div>
+        <div class="skip-box"><div class="skip-box-label">HUWAG ARALIN MUNA</div><p>Decorators, generators, async, metaclasses, multiple inheritance, advanced algorithms, pandas, NumPy. Aralin ang match/case pagkatapos lang makomportable sa if/loops.</p></div>
+      </div>
+    </div>
+
+    <!-- W2 -->
+    <div class="week-card" id="w2">
+      <button class="week-toggle" onclick="toggleCard(this)">
+        <span class="week-num-badge w1">W02</span>
+        <span class="week-toggle-title">Python Automation Engineering</span>
+        <span class="week-toggle-arrow">▶</span>
+      </button>
+      <div class="week-body">
+        <div class="week-goal"><strong>Goal:</strong> Maging maayos ang scripts: kaya mong magbasa at magsulat ng files, mag-manage ng dependencies, at mag-test ng code.</div>
+        <div class="subsection-label">MGA ARALIN</div>
+        <ul class="topic-list">
+          <li>Modules/imports at simpleng project folder structure</li>
+          <li><code>pathlib</code>: paths, folders, <code>glob/rglob</code>, <code>read_text/write_text</code></li>
+          <li>JSON: <code>load/dump</code> para sa files; <code>loads/dumps</code> para sa strings</li>
+          <li>CSV: <code>reader/writer</code> at <code>DictReader/DictWriter</code></li>
+          <li>Exceptions: catch specific errors, raise useful errors, <code>finally</code> — iwasan ang bare except</li>
+          <li>Virtual environments at pip; <code>requirements.txt</code></li>
+          <li>Environment variables at <code>.gitignore</code> — API keys wala sa source control</li>
+          <li>Logging, basic type hints, at pytest tests</li>
+          <li>Simple classes lang kapag may grupo ng related data/behavior — walang OOP deep dive</li>
+        </ul>
+        <div class="subsection-label">RESOURCES</div>
+        <ul class="resource-list">
+          <li><a href="https://docs.python.org/3/tutorial/modules.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Python — Modules</div><div class="res-desc">Imports, modules at packages sa beginner level</div></div></a></li>
+          <li><a href="https://docs.python.org/3/library/pathlib.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Python — pathlib</div><div class="res-desc">Focus sa Path, joining, exists, mkdir, glob, read_text, write_text</div></div></a></li>
+          <li><a href="https://docs.python.org/3/library/json.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Python — JSON</div><div class="res-desc">Focus sa load/dump/loads/dumps at JSONDecodeError</div></div></a></li>
+          <li><a href="https://docs.python.org/3/library/csv.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Python — CSV</div><div class="res-desc">Focus sa reader/writer at DictReader/DictWriter</div></div></a></li>
+          <li><a href="https://docs.python.org/3/tutorial/errors.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Python — Errors and Exceptions</div><div class="res-desc">Specific exception handling at raising exceptions</div></div></a></li>
+          <li><a href="https://docs.python.org/3/howto/logging.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Python — Logging HOWTO</div><div class="res-desc">Levels, formatting, at logging sa file</div></div></a></li>
+          <li><a href="https://docs.pytest.org/en/stable/getting-started.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">pytest — Get Started</div><div class="res-desc">Sumulat at magpatakbo ng tests; gamitin ang tmp_path para sa temp files</div></div></a></li>
+          <li><a href="https://12factor.net/config" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Twelve-Factor App — Config</div><div class="res-desc">Prinsipyo: ihiwalay ang deploy-specific config mula sa code</div></div></a></li>
+          <li><a href="https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">GitHub — Ignoring Files</div><div class="res-desc">Idagdag ang .venv, .env, __pycache__ sa .gitignore</div></div></a></li>
+        </ul>
+        <div class="build-box"><div class="build-box-label">BUILD</div><p><code>automation_tool/</code>: magbasa ng CSV, mag-validate ng rows, magsulat ng JSON output, mag-log ng nangyari, magbasa ng settings mula sa env vars, at magsulat ng hindi bababa sa 5 pytest tests.</p></div>
+        <div class="mastery-gate"><div class="mastery-gate-label">MASTERY GATE</div><ul>
+          <li>Clean run</li>
+          <li>Invalid-file test</li>
+          <li>Empty-file test</li>
+          <li>Isang failing test na sinadya mo, tapos ni-fix</li>
+          <li><code>git status</code> ay hindi nagpapakita ng <code>.env</code> o <code>.venv</code></li>
+        </ul></div>
+        <div class="skip-box"><div class="skip-box-label">HUWAG ARALIN MUNA</div><p>YAML, pandas, advanced packaging, custom exception hierarchies, complex inheritance, decorators, generators, advanced typing.</p></div>
+      </div>
+    </div>
+
+    <!-- W3 -->
+    <div class="week-card" id="w3">
+      <button class="week-toggle" onclick="toggleCard(this)">
+        <span class="week-num-badge w2">W03</span>
+        <span class="week-toggle-title">HTTP and API Integration</span>
+        <span class="week-toggle-arrow">▶</span>
+      </button>
+      <div class="week-body">
+        <div class="week-goal"><strong>Goal:</strong> Kaya mong kumonekta sa external APIs nang may authentication, proper error handling, timeouts, at pagination.</div>
+        <div class="subsection-label">MGA ARALIN</div>
+        <ul class="topic-list">
+          <li>HTTP request/response, methods GET/POST/PUT/PATCH/DELETE, headers at JSON</li>
+          <li>Status codes: 2xx, 4xx, 5xx — alam ang pagkakaiba ng 401 vs 403 at 429</li>
+          <li>Safe vs idempotent methods — bakit mapanganib ang blindly retrying ng POST</li>
+          <li>API keys at Bearer tokens mula sa env vars — huwag hardcode ang secrets</li>
+          <li>HTTPX sync: <code>params</code>, <code>headers</code>, <code>json=</code>, <code>response.json()</code>, <code>raise_for_status()</code></li>
+          <li>Timeouts, pagination, Retry-After, bounded exponential backoff, rate-limit handling</li>
+          <li>Webhook concept at signature validation — i-implement ang receiving endpoint sa Week 04</li>
+        </ul>
+        <div class="subsection-label">RESOURCES</div>
+        <ul class="resource-list">
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">MDN — HTTP Request Methods</div><div class="res-desc">Basahin ang GET, POST, PUT, PATCH, DELETE at safe/idempotent concepts</div></div></a></li>
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">MDN — HTTP Authentication</div><div class="res-desc">Authorization headers at Bearer authentication</div></div></a></li>
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">MDN — HTTP Status Codes</div><div class="res-desc">Focus sa common 2xx, 4xx, at 5xx codes</div></div></a></li>
+          <li><a href="https://www.python-httpx.org/quickstart/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">HTTPX — QuickStart</div><div class="res-desc">Requests, params, JSON, headers, at status handling</div></div></a></li>
+          <li><a href="https://www.python-httpx.org/advanced/timeouts/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">HTTPX — Timeouts</div><div class="res-desc">Mag-set ng explicit timeouts; connect/read/write/pool</div></div></a></li>
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">MDN — Retry-After</div><div class="res-desc">Igalang ang server retry instructions pagkatapos ng 429/503 responses</div></div></a></li>
+          <li><a href="https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">GitHub REST — Pagination</div><div class="res-desc">Basahin ang Link headers at loop sa mga result pages</div></div></a></li>
+          <li><a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">GitHub — Validating Webhook Deliveries</div><div class="res-desc">HMAC signature verification bilang concrete webhook example</div></div></a></li>
+        </ul>
+        <div class="build-box"><div class="build-box-label">BUILD</div><p>API data collector: tumawag ng public API, mag-handle ng errors at timeouts, kunin ang lahat ng pages, i-normalize ang selected fields, at i-save ang resulta sa JSON.</p></div>
+        <div class="mastery-gate"><div class="mastery-gate-label">MASTERY GATE</div><ul>
+          <li>Ipakita ang timeout handling</li>
+          <li>Ipakita ang 404 handling</li>
+          <li>Ipakita ang 429-style retry decision</li>
+          <li>Ipakita ang pagination loop</li>
+          <li>Ipaliwanag kung bakit hindi dapat blindly i-retry ang non-idempotent actions</li>
+        </ul></div>
+        <div class="skip-box"><div class="skip-box-label">HUWAG ARALIN MUNA</div><p>HTTP/2 internals, custom transports, OAuth server implementation, SAML, OpenID Connect internals, building your own API client framework.</p></div>
+      </div>
+    </div>
+
+    <!-- W4 -->
+    <div class="week-card" id="w4">
+      <button class="week-toggle" onclick="toggleCard(this)">
+        <span class="week-num-badge w3">W04</span>
+        <span class="week-toggle-title">Backend Automation — FastAPI & SQLite</span>
+        <span class="week-toggle-arrow">▶</span>
+      </button>
+      <div class="week-body">
+        <div class="week-goal"><strong>Goal:</strong> Makagawa ng maliit na API na tumatanggap ng events, nagva-validate ng data, at nagse-save ng state.</div>
+        <div class="subsection-label">MGA ARALIN</div>
+        <ul class="topic-list">
+          <li>FastAPI routes: GET at POST; request bodies at response status codes</li>
+          <li>Pydantic models para sa input validation at clear validation errors</li>
+          <li>Webhook receiver: tanggapin ang POST, i-verify ang signature, i-reject ang invalid requests</li>
+          <li>SQL basics: tables, primary keys, INSERT, SELECT, UPDATE, transactions</li>
+          <li>SQLite para sa local single-user prototype; unique constraints at idempotency keys</li>
+          <li>Tumawag ng outgoing webhook (Slack) pagkatapos lang ma-validate ang incoming event</li>
+          <li>Business logic sa normal Python functions — manipis ang route handlers</li>
+        </ul>
+        <div class="subsection-label">RESOURCES</div>
+        <ul class="resource-list">
+          <li><a href="https://fastapi.tiangolo.com/tutorial/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">FastAPI — Tutorial</div><div class="res-desc">Simula sa First Steps, Path/Query Parameters, Request Body, Response Status Code</div></div></a></li>
+          <li><a href="https://docs.pydantic.dev/latest/concepts/models/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Pydantic — Models</div><div class="res-desc">I-define ang typed request/response models at validation</div></div></a></li>
+          <li><a href="https://docs.pydantic.dev/latest/concepts/validators/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Pydantic — Validators</div><div class="res-desc">Gamitin lang kapag hindi sapat ang basic model validation</div></div></a></li>
+          <li><a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Python — sqlite3</div><div class="res-desc">Focus sa paglikha ng connection, tables, parameterized SQL, at transactions</div></div></a></li>
+          <li><a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">GitHub — Validating Webhook Deliveries</div><div class="res-desc">Gamitin bilang signature-verification reference</div></div></a></li>
+        </ul>
+        <div class="build-box"><div class="build-box-label">BUILD</div><p>Webhook intake API: <code>POST /intake</code> → validate gamit Pydantic → i-store sa SQLite → ibalik ang request ID → magpadala ng test notification. Gawin itong safe para sa duplicate deliveries gamit ang unique event ID.</p></div>
+        <div class="mastery-gate"><div class="mastery-gate-label">MASTERY GATE</div><ul>
+          <li>Invalid payloads ay nire-reject</li>
+          <li>Valid payloads ay sine-save nang isang beses lang</li>
+          <li>Duplicate event IDs ay hindi gumagawa ng duplicate records</li>
+          <li>Tests ang sumasaklaw ng tatlong cases na ito</li>
+        </ul></div>
+        <div class="skip-box"><div class="skip-box-label">HUWAG ARALIN MUNA</div><p>PostgreSQL administration, distributed queues, microservices, Kubernetes, GraphQL, complex ORMs. Mag-move sa PostgreSQL kapag justified na ang concurrent users o deployment requirements.</p></div>
+      </div>
+    </div>
+
+    <!-- W5 -->
+    <div class="week-card" id="w5">
+      <button class="week-toggle" onclick="toggleCard(this)">
+        <span class="week-num-badge w4">W05</span>
+        <span class="week-toggle-title">LLM Engineering Fundamentals</span>
+        <span class="week-toggle-arrow">▶</span>
+      </button>
+      <div class="week-body">
+        <div class="week-goal"><strong>Goal:</strong> Magamit ang LLM bilang component ng software — hindi lang chatbot. Predictable inputs, structured outputs, context control, at evaluation.</div>
+        <div class="subsection-label">MGA ARALIN</div>
+        <ul class="topic-list">
+          <li>Prompt design: malinaw na task, constraints, trusted reference data, at examples</li>
+          <li>Gamitin ang kasalukuyang Responses API pattern — huwag kopyahin ang lumang Chat Completions/Assistants examples</li>
+          <li>Conversation state: anong history/context ang isend, anong i-store, kailan i-summarize</li>
+          <li>Structured Outputs gamit ang JSON Schema/Pydantic — handle refusals, incomplete responses, API errors</li>
+          <li>Token usage, output limits, model selection, at request cost — i-check ang live pricing bago tumawag</li>
+          <li>Prompt injection basics: untrusted input ay hindi dapat maging trusted instructions</li>
+          <li>Evaluation gamit ang Promptfoo: gumawa ng maliit na test set at i-compare ang outputs</li>
+        </ul>
+        <div class="subsection-label">RESOURCES</div>
+        <ul class="resource-list">
+          <li><a href="https://platform.openai.com/docs/quickstart" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI — Developer Quickstart</div><div class="res-desc">Gumawa ng isang minimal Responses API request pagkatapos ng mock exercise</div></div></a></li>
+          <li><a href="https://platform.openai.com/docs/guides/prompt-engineering" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI — Prompt Engineering</div><div class="res-desc">Instruction hierarchy, clear constraints, examples at reference text</div></div></a></li>
+          <li><a href="https://platform.openai.com/docs/guides/conversation-state" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI — Conversation State</div><div class="res-desc">Manual state management at multi-turn context preservation</div></div></a></li>
+          <li><a href="https://platform.openai.com/docs/guides/structured-outputs" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI — Structured Outputs</div><div class="res-desc">JSON Schema/Pydantic model at pag-handle ng refusal/incomplete cases</div></div></a></li>
+          <li><a href="https://platform.openai.com/docs/guides/production-best-practices" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI — Token Counting</div><div class="res-desc">Unawain at i-estimate ang input/output tokens</div></div></a></li>
+          <li><a href="https://openai.com/api/pricing/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI — API Pricing</div><div class="res-desc">Dynamic reference — laging i-check bago gumawa ng paid calls</div></div></a></li>
+          <li><a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OWASP GenAI — Prompt Injection</div><div class="res-desc">Direct at indirect prompt injection — importanteng aralin ito para sa security</div></div></a></li>
+          <li><a href="https://www.promptfoo.dev/docs/intro" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Promptfoo — Introduction</div><div class="res-desc">Mag-set up ng simple eval at subukan ang prompts sa mga cases</div></div></a></li>
+        </ul>
+        <div class="build-box"><div class="build-box-label">BUILD</div><p>Document classifier: kunin ang sample text → i-classify sa fixed set ng categories → ibalik ang Pydantic-validated JSON result → i-test gamit ang hindi bababa sa 20 saved examples. I-run muna gamit ang mock model function.</p></div>
+        <div class="mastery-gate"><div class="mastery-gate-label">MASTERY GATE</div><ul>
+          <li>Output laging nag-match ng schema o nagbabalik ng handled error</li>
+          <li>Pwede mong ipakita ang test cases kung saan mali ang model</li>
+          <li>Kaya mong ipaliwanag kung bakit valid JSON output ay maaari pa ring factually wrong</li>
+        </ul></div>
+        <div class="skip-box"><div class="skip-box-label">HUWAG ARALIN MUNA</div><p>Fine-tuning, model training, vector database internals, complex RAG pipelines, multi-modal pipelines — idagdag lang kapag may real requirement.</p></div>
+      </div>
+    </div>
+
+    <!-- W6 -->
+    <div class="week-card" id="w6">
+      <button class="week-toggle" onclick="toggleCard(this)">
+        <span class="week-num-badge w5">W06</span>
+        <span class="week-toggle-title">Function Calling & Controlled Tools</span>
+        <span class="week-toggle-arrow">▶</span>
+      </button>
+      <div class="week-body">
+        <div class="week-goal"><strong>Goal:</strong> Makakagawa ng LLM-connected tools, pero ang application mo pa rin ang may final control sa permissions at execution.</div>
+        <div class="subsection-label">MGA ARALIN</div>
+        <ul class="topic-list">
+          <li>Tool/function-calling cycle: model requests tool → code mo mag-validate at mag-execute → ibalik ang result → model magpatuloy</li>
+          <li>Gumawa ng maliliit na tools na may precise names, descriptions, typed parameters, at bounded outputs</li>
+          <li>I-validate ang lahat ng arguments server-side — model-produced JSON ay untrusted input</li>
+          <li>Paghiwalayin ang read-only tools mula sa write/destructive tools</li>
+          <li>Gamitin ang allowlists, least privilege, at deny-by-default authorization</li>
+          <li>Kailangan ng human confirmation para sa sending, deleting, purchasing, publishing, o pagbabago ng important records</li>
+          <li>Gamitin ang timeouts, bounded retries, clear tool errors, at idempotency keys</li>
+          <li>I-log ang caller, arguments, approval, at result — huwag i-log ang secrets</li>
+        </ul>
+        <div class="subsection-label">RESOURCES</div>
+        <ul class="resource-list">
+          <li><a href="https://platform.openai.com/docs/guides/function-calling" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI — Function Calling</div><div class="res-desc">Gamitin ang Responses API examples at aralin ang tool-call/return cycle</div></div></a></li>
+          <li><a href="https://docs.pydantic.dev/latest/concepts/json_schema/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Pydantic — JSON Schema</div><div class="res-desc">Paano nag-ma-map ang Python models sa JSON Schema</div></div></a></li>
+          <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OWASP — Input Validation Cheat Sheet</div><div class="res-desc">I-validate ang untrusted input sa server</div></div></a></li>
+          <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OWASP — Authorization Cheat Sheet</div><div class="res-desc">Least privilege, deny by default, at authorization checks</div></div></a></li>
+          <li><a href="https://genai.owasp.org/llmrisk/llm06-excessive-agency/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OWASP GenAI — Excessive Agency</div><div class="res-desc">Unawain ang risk ng excessive tools, permissions, at autonomy</div></div></a></li>
+          <li><a href="https://platform.openai.com/docs/guides/safety-best-practices" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI — Safety Best Practices</div><div class="res-desc">Adversarial testing at human review</div></div></a></li>
+        </ul>
+        <div class="build-box"><div class="build-box-label">BUILD</div><p>Controlled tool set na may 3 tools: <code>search_customer</code> (read-only), <code>draft_reply</code> (walang external send), at <code>send_reply</code> (write action na kailangan ng explicit approval). Simulan gamit ang mocked tool execution.</p></div>
+        <div class="mastery-gate"><div class="mastery-gate-label">MASTERY GATE</div><ul>
+          <li>Subukan mong linlangin ang model: invalid arguments, wrong IDs, too many actions</li>
+          <li>Ang application ay mag-reject ng unsafe calls anumang gawin ng model</li>
+        </ul></div>
+        <div class="skip-box"><div class="skip-box-label">HUWAG ARALIN MUNA</div><p>Unrestricted shell/browser/DB-admin/payment access, automatic approval, large tool registries, complex parallel tool execution.</p></div>
+      </div>
+    </div>
+
+    <!-- W7 -->
+    <div class="week-card" id="w7">
+      <button class="week-toggle" onclick="toggleCard(this)">
+        <span class="week-num-badge w6">W07</span>
+        <span class="week-toggle-title">Single-Agent Architecture</span>
+        <span class="week-toggle-arrow">▶</span>
+      </button>
+      <div class="week-body">
+        <div class="week-goal"><strong>Goal:</strong> Bumuo ng isang bounded agent na kayang pumili ng tools, panatilihin ang session context, at huminto kapag may limit o approval requirement.</div>
+        <div class="subsection-label">MGA ARALIN</div>
+        <ul class="topic-list">
+          <li>Agent loop: input → model decision → tool call → tool result → next decision → final output</li>
+          <li>Instructions, tools at output contract — itago ang scope na makitid</li>
+          <li>Sessions/memory: pagkakaiba ng conversation history at durable business records</li>
+          <li>Run limits: max turns, tool-call limits, timeouts, at budget caps</li>
+          <li>Input/output guardrails at clear failure paths</li>
+          <li>Human-in-the-loop interruptions para sa sensitive actions</li>
+          <li>Tracing at test runs: i-inspect kung aling tools ang tumakbo at bakit huminto ang agent</li>
+          <li>Gamitin ang OpenAI Agents SDK pagkatapos maunawaan ang lower-level function-calling flow</li>
+        </ul>
+        <div class="subsection-label">RESOURCES</div>
+        <ul class="resource-list">
+          <li><a href="https://openai.github.io/openai-agents-python/quickstart/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI Agents SDK — Quickstart</div><div class="res-desc">Gumawa ng isang agent, patakbuhin ito, at magdagdag ng simple function tool</div></div></a></li>
+          <li><a href="https://openai.github.io/openai-agents-python/running_agents/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI Agents SDK — Running Agents</div><div class="res-desc">Unawain ang agent loop, results, at exceptions</div></div></a></li>
+          <li><a href="https://openai.github.io/openai-agents-python/sessions/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI Agents SDK — Sessions</div><div class="res-desc">Session-based conversation memory</div></div></a></li>
+          <li><a href="https://openai.github.io/openai-agents-python/guardrails/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI Agents SDK — Guardrails</div><div class="res-desc">Input/output guardrails at tripwires</div></div></a></li>
+          <li><a href="https://openai.github.io/openai-agents-python/human_in_the_loop/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI Agents SDK — Human in the Loop</div><div class="res-desc">Mag-pause, approve/reject, at i-resume ang sensitive tool calls</div></div></a></li>
+          <li><a href="https://openai.github.io/openai-agents-python/tools/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI Agents SDK — Tools</div><div class="res-desc">Function tools at tool execution</div></div></a></li>
+        </ul>
+        <div class="build-box"><div class="build-box-label">BUILD</div><p>Research-to-report agent: mag-gather mula sa maliit na allowlisted source o local dataset, mag-summarize sa fixed report format, at magtanong bago mag-export o magpadala ng kahit ano.</p></div>
+        <div class="mastery-gate"><div class="mastery-gate-label">MASTERY GATE</div><ul>
+          <li>Humihinto sa turn limit</li>
+          <li>Nag-ha-handle ng tool errors</li>
+          <li>Napapanatili ang session history nang tama</li>
+          <li>Hindi maaaring mag-execute ng write tool nang walang approval</li>
+        </ul></div>
+        <div class="skip-box"><div class="skip-box-label">HUWAG ARALIN MUNA</div><p>Multi-agent design, autonomous long-running loops, unrestricted web/computer control, self-modifying agents, memory databases — bago pa maging reliable ang single-agent design.</p></div>
+      </div>
+    </div>
+
+    <!-- W8 -->
+    <div class="week-card" id="w8">
+      <button class="week-toggle" onclick="toggleCard(this)">
+        <span class="week-num-badge w7">W08</span>
+        <span class="week-toggle-title">Workflow Architecture & Reliability</span>
+        <span class="week-toggle-arrow">▶</span>
+      </button>
+      <div class="week-body">
+        <div class="week-goal"><strong>Goal:</strong> Makapili kung ordinary code, workflow automation, o agent ang tamang solusyon — at gawing predictable ang steps.</div>
+        <div class="subsection-label">MGA ARALIN</div>
+        <ul class="topic-list">
+          <li>Pagkakaiba ng deterministic workflows at agent-driven tasks</li>
+          <li>Gamitin ang simple state machine o explicit sequence ng Python functions muna</li>
+          <li>Paghiwalayin ang business workflow state sa conversation memory</li>
+          <li>Mag-handle ng duplicate events gamit ang idempotency keys at unique constraints</li>
+          <li>Bound retries — gamitin ang timeouts, backoff, at non-retryable error categories</li>
+          <li>I-persist ang progress para sa multi-step jobs — i-record ang bawat important transition</li>
+          <li>Gamitin ang parallel execution kapag independent at safe ang tasks</li>
+          <li>Observability: structured logs muna; traces kapag mahirap na ang cross-service debugging</li>
+        </ul>
+        <div class="subsection-label">RESOURCES</div>
+        <ul class="resource-list">
+          <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Anthropic — Building Effective Agents</div><div class="res-desc">Basahin ang "When to use agents" at workflow patterns — focus sa simplest adequate design</div></div></a></li>
+          <li><a href="https://platform.openai.com/docs/guides/orchestration" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI — Orchestration and Handoffs</div><div class="res-desc">Reference para sa patterns — huwag pa i-implement ang multi-agent</div></div></a></li>
+          <li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/retry-backoff.html" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">AWS Builders' Library — Timeouts, Retries, Backoff</div><div class="res-desc">Reliability principles — applicable kahit walang Temporal</div></div></a></li>
+        </ul>
+        <div class="build-box"><div class="build-box-label">BUILD</div><p>Deterministic intake workflow: receive → validate → store → classify → draft → wait for approval → notify → record final status. I-store ang bawat state transition sa SQLite.</p></div>
+        <div class="mastery-gate"><div class="mastery-gate-label">MASTERY GATE</div><ul>
+          <li>Pag-stop at restart ng process sa pagitan ng steps nang walang duplication ng external action</li>
+          <li>Ipaliwanag ang mangyayari pagkatapos ng timeout, retry, duplicate event, at rejected approval</li>
+        </ul></div>
+        <div class="skip-box"><div class="skip-box-label">HUWAG ARALIN MUNA</div><p>Temporal (hanggang talagang kailangan), Redis, microservices, distributed orchestration.</p></div>
+      </div>
+    </div>
+
+    <!-- W9 -->
+    <div class="week-card" id="w9">
+      <button class="week-toggle" onclick="toggleCard(this)">
+        <span class="week-num-badge w8">W09</span>
+        <span class="week-toggle-title">Production Basics — Deploy, Test, Observe</span>
+        <span class="week-toggle-arrow">▶</span>
+      </button>
+      <div class="week-body">
+        <div class="week-goal"><strong>Goal:</strong> Ihanda ang working system para tumakbo nang consistent, testable, at maintainable sa ibang environment.</div>
+        <div class="subsection-label">MGA ARALIN</div>
+        <ul class="topic-list">
+          <li>Docker image vs container — sumulat ng simple Dockerfile</li>
+          <li>Docker Compose para sa app + database; volumes at environment config</li>
+          <li>Secrets management: huwag i-bake ang secrets sa images o i-commit sa Git</li>
+          <li>Health endpoint at basic readiness checks</li>
+          <li>Patakbuhin ang pytest para sa unit/integration tests; dagdagan ng Promptfoo evals</li>
+          <li>Logging, basic traces, latency/error/cost visibility</li>
+          <li>Rate limits at budget controls — mag-fail nang safely kapag naabot ang limits</li>
+          <li>Least privilege, authentication, authorization, audit logs, at approval gates</li>
+          <li>Backups at basic rollback plan bago mag-expose ng system publicly</li>
+        </ul>
+        <div class="subsection-label">RESOURCES</div>
+        <ul class="resource-list">
+          <li><a href="https://docs.docker.com/get-started/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Docker — Get Started</div><div class="res-desc">Beginner path para sa images, containers, at basic build/run commands</div></div></a></li>
+          <li><a href="https://docs.docker.com/compose/gettingstarted/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Docker — Compose Quickstart</div><div class="res-desc">Patakbuhin ang maliit na multi-container application</div></div></a></li>
+          <li><a href="https://docs.docker.com/compose/how-tos/use-secrets/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Docker — Compose Secrets</div><div class="res-desc">Paano naka-mount at na-scope ang secrets sa services</div></div></a></li>
+          <li><a href="https://fastapi.tiangolo.com/deployment/docker/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">FastAPI — Deployment with Docker</div><div class="res-desc">I-containerize ang API na ginawa mo na</div></div></a></li>
+          <li><a href="https://fastapi.tiangolo.com/tutorial/testing/" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">FastAPI — Testing</div><div class="res-desc">Mag-test ng routes gamit ang pytest at TestClient</div></div></a></li>
+          <li><a href="https://www.promptfoo.dev/docs/intro" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Promptfoo — Introduction</div><div class="res-desc">Gamitin ang evaluations bilang bahagi ng test process</div></div></a></li>
+        </ul>
+        <div class="build-box"><div class="build-box-label">BUILD</div><p>Containerized capstone: <code>docker compose up</code> ang magsisimula ng API at database. Tests ay pumapasa locally. <code>.env</code> ay hindi naka-commit. Logs ay nagpapakita ng bawat workflow stage. Write action ay nangangailangan pa rin ng approval.</p></div>
+        <div class="mastery-gate"><div class="mastery-gate-label">MASTERY GATE</div><ul>
+          <li>Fresh clone ay makakasunod sa README at makakastart ng local system</li>
+          <li>Tests ay pumapasa</li>
+          <li>Walang secrets sa Git</li>
+          <li>Errors, retries, at approvals ay visible sa logs</li>
+        </ul></div>
+        <div class="skip-box"><div class="skip-box-label">HUWAG ARALIN MUNA</div><p>Kubernetes, service mesh, elaborate CI/CD, multi-region deployment, Prometheus/Grafana stacks, cloud architecture certs — aralin kapag kailangan na ng deployment scale.</p></div>
+      </div>
+    </div>
+
+    <!-- W10 -->
+    <div class="week-card" id="w10">
+      <button class="week-toggle" onclick="toggleCard(this)">
+        <span class="week-num-badge w9">W10</span>
+        <span class="week-toggle-title">Advanced Extensions — Pumili ng Isa Lang</span>
+        <span class="week-toggle-arrow">▶</span>
+      </button>
+      <div class="week-body">
+        <div class="week-goal"><strong>Goal:</strong> Hindi ito mandatory gate. Pumili lang ng branch kapag may specific requirement na hindi kayang sagutin ng core stack.</div>
+        <div class="subsection-label">APAT NA BRANCHES — PUMILI NG ISA</div>
+        <ul class="topic-list">
+          <li><strong>Temporal branch:</strong> long-running workflows, retries, timers, signals, worker recovery, workflow versioning</li>
+          <li><strong>MCP branch:</strong> reusable tool/resource interfaces; architecture, tools, transports, authorization, server security</li>
+          <li><strong>Multi-agent branch:</strong> specialist agents, handoffs vs agents-as-tools, bounded delegation, shared context, escalation</li>
+          <li><strong>RAG branch:</strong> document ingestion, retrieval, source-grounded answers, evaluation — para lang sa products na kailangang mag-search ng knowledge base</li>
+        </ul>
+        <div class="subsection-label">RESOURCES</div>
+        <ul class="resource-list">
+          <li><a href="https://docs.temporal.io/develop/python" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">Temporal — Python SDK Guide</div><div class="res-desc">Durable execution sa crashes/restarts o long-running approvals (Temporal branch)</div></div></a></li>
+          <li><a href="https://modelcontextprotocol.io/specification/2026-07-28/architecture" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">MCP — 2026-07-28 Architecture</div><div class="res-desc">Host/client/server roles at stateless protocol architecture (MCP branch)</div></div></a></li>
+          <li><a href="https://modelcontextprotocol.io/docs/concepts/tools" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">MCP — Tools</div><div class="res-desc">Tool definitions, schemas, at invocation model</div></div></a></li>
+          <li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">MCP — Transports</div><div class="res-desc">Aralin ang stdio at Streamable HTTP lang</div></div></a></li>
+          <li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">MCP — Security Best Practices</div><div class="res-desc">Security pitfalls at mitigations para sa MCP servers/clients</div></div></a></li>
+          <li><a href="https://platform.openai.com/docs/guides/orchestration" target="_blank" rel="noopener"><span class="res-icon">↗</span><div><div class="res-title">OpenAI — Orchestration and Handoffs</div><div class="res-desc">Multi-agent patterns; handoffs vs agents-as-tools (Multi-agent branch)</div></div></a></li>
+        </ul>
+        <div class="build-box"><div class="build-box-label">BUILD — PUMILI NG ISA</div>
+          <p><strong>(A)</strong> Durable Temporal workflow<br>
+          <strong>(B)</strong> MCP server na nag-e-expose ng 2 safe tools<br>
+          <strong>(C)</strong> Two-specialist agent system na may manager<br>
+          <strong>(D)</strong> Source-grounded document Q&A<br><br>
+          Huwag itayo ang lahat ng apat nang sabay.</p>
+        </div>
+        <div class="mastery-gate"><div class="mastery-gate-label">MASTERY GATE</div><ul>
+          <li>Kaya mong ipaliwanag ang real requirement na nireresolba ng tool na ito</li>
+          <li>Ipakita ang isang working minimal example</li>
+          <li>Ikumpara ito sa isang simpler implementation</li>
+        </ul></div>
+        <div class="skip-box"><div class="skip-box-label">HUWAG ARALIN MUNA</div><p>Huwag aralin ang lahat ng advanced branches para lang matapos ang checklist. Multi-agent ay hindi prerequisite ng single-agent. MCP ay hindi required sa bawat tool-calling app. Temporal ay hindi required sa bawat workflow.</p></div>
+      </div>
+    </div>
+
+    <!-- CAPSTONE -->
+    <section id="capstone">
+      <div class="section-header">MAIN CAPSTONE</div>
+      <div class="capstone-block">
+        <div class="capstone-label">END-TO-END PROJECT</div>
+        <div class="capstone-title">Controlled Business Ops Assistant</div>
+        <div class="capstone-flow">
+          <span class="flow-step">Form / Webhook</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">Validate</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">Persist</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">Classify / Extract</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">Read-only Lookup</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">Draft Action</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">Human Approval</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">Execute / Notify</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">Audit Log</span>
+        </div>
+        <p style="font-size:12px;color:var(--text-dim);margin-bottom:16px;font-family:JetBrains Mono,monospace;">Bawat external write ay nangangailangan ng approval-gate.</p>
+        <div class="capstone-completion">
+          <p>Handa ka nang ipakita ang skill na ito kapag kaya mong i-demonstrate ang isang end-to-end system na:</p>
+          <ol class="completion-checks">
+            <li><span>01</span>Tumatanggap ng external input</li>
+            <li><span>02</span>Nagva-validate nito</li>
+            <li><span>03</span>Nagpe-persist ng state</li>
+            <li><span>04</span>Tumatawag ng LLM through controlled adapter</li>
+            <li><span>05</span>Gumagamit ng narrowly scoped tools</li>
+            <li><span>06</span>Nangangailangan ng human approval para sa write actions</li>
+            <li><span>07</span>Nag-ha-handle ng errors/retries nang safely</li>
+            <li><span>08</span>May tests at evaluation cases</li>
+            <li><span>09</span>Nag-lo-log ng important events nang walang secrets na lumalabas</li>
+            <li><span>10</span>Tumatakbo mula sa documented local Docker Compose setup</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- BONUS -->
+    <section id="bonus">
+      <div class="section-header">BONUS PROJECTS</div>
+      <div class="bonus-grid">
+        <div class="bonus-card">
+          <div class="bonus-num">BONUS 01</div>
+          <div class="bonus-title">File Automation CLI</div>
+          <div class="bonus-desc">Kumuha ng messy CSV, mag-validate ng rows, mag-normalize ng fields, mag-export ng JSON, mag-log ng errors, at magsulat ng tests. Walang LLM o API key na kailangan.</div>
+        </div>
+        <div class="bonus-card">
+          <div class="bonus-num">BONUS 02</div>
+          <div class="bonus-title">Event Intake API</div>
+          <div class="bonus-desc">Itayo ang <code>POST /intake</code> gamit FastAPI at Pydantic; i-verify ang sample webhook signature; i-save sa SQLite; i-reject ang duplicate event IDs.</div>
+        </div>
+        <div class="bonus-card">
+          <div class="bonus-num">BONUS 03</div>
+          <div class="bonus-title">AI Document Classifier</div>
+          <div class="bonus-desc">Magpasok ng sample text sa LLM adapter; ibalik ang schema-validated category/priority/summary; itago ang mock adapter para hindi kailangan ng paid API calls sa tests.</div>
+        </div>
+        <div class="bonus-card">
+          <div class="bonus-num">HUWAG GAWIN</div>
+          <div class="bonus-title">Common Mistakes</div>
+          <div class="bonus-desc">Huwag magdagdag ng pangalawang Python course, HTTP library, agent framework, o database dahil lang inirerekomenda ng video. Huwag sabay-aralin ang FastAPI+Flask+Django, o LangChain+Agents SDK. Huwag magbayad ng API calls habang broken pa ang local logic.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  function toggleCard(btn) {
+    const card = btn.closest('.week-card');
+    card.classList.toggle('open');
+  }
+
+  // Hamburger menu
+  const hamburger = document.getElementById('hamburgerBtn');
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('backdrop');
+
+  hamburger.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+    backdrop.classList.toggle('open');
+  });
+  backdrop.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('open');
+  });
+
+  // Highlight active sidebar link on scroll
+  const sections = document.querySelectorAll('[id]');
+  const links = document.querySelectorAll('.sidebar a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const link = document.querySelector(`.sidebar a[href="#${e.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
